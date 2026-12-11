@@ -219,7 +219,7 @@ pub(super) fn solid_state(path: &Path) -> Option<bool> {
     };
     // SAFETY: opened above, closed once.
     unsafe { CloseHandle(handle) };
-    (asked != 0 && returned >= penalty_size).then_some(!penalty.IncursSeekPenalty)
+    (asked != 0 && returned >= penalty_size).then_some(penalty.IncursSeekPenalty == 0)
 }
 
 /// A UNC path (`\\server\share`). A mapped network drive is not detected.
