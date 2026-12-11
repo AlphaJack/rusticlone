@@ -36,14 +36,14 @@ fn module_wide(source: &str) -> bool {
 
 #[test]
 fn the_system_is_reached_one_function_at_a_time() {
-    let src = super::root().join("src");
+    let src = super::support::root().join("src");
     let mut files = Vec::new();
     sources(&src, &mut files);
     let module_wide: Vec<String> = files
         .iter()
         .filter(|f| !is_test_file(f.strip_prefix(&src).unwrap_or(f)))
         .filter(|f| module_wide(&fs::read_to_string(f).unwrap()))
-        .map(|f| f.strip_prefix(super::root()).unwrap_or(f).display().to_string())
+        .map(|f| f.strip_prefix(super::support::root()).unwrap_or(f).display().to_string())
         .collect();
     assert!(
         module_wide.is_empty(),

@@ -16,7 +16,7 @@ use syn::{
     visit::{self, Visit},
 };
 
-use super::{is_test, root};
+use super::support::{is_test, root};
 
 /// Bodies of fewer tokens are too short to say the same thing twice: `{ Ok(()) }`, `self.name.clone()`.
 const SHORTEST_BODY: usize = 10;

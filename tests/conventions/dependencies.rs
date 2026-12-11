@@ -8,7 +8,7 @@ use std::{collections::BTreeMap, fs};
 
 use toml_edit::{DocumentMut, Item, TableLike};
 
-use super::root;
+use super::support::root;
 
 /// The crates that a dependency table declares with a version of its own.
 fn versioned(table: &dyn TableLike) -> impl Iterator<Item = &str> {
