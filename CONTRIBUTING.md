@@ -50,7 +50,7 @@ $R backup --all
 
 ## Layout
 
-`cargo acyclic --mermaid` draws the module graph.
+`cargo acyclic mermaid` draws the module graph.
 
 - `rustic` drives the rustic CLI
 - `request` is what can be asked for
