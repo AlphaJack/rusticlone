@@ -119,7 +119,7 @@ impl CryptoProvider for Ring {
             _ => return Err(crypto::Error::UnsupportedAlgorithm(format!("{scheme:?}"))),
         };
         let verified = signature::UnparsedPublicKey::new(algorithm, key).verify(data, sig);
-        verified.map_err(|_unspecified| crypto::Error::Verification(format!("{scheme:?}")))
+        verified.map_err(|_unspecified| crypto::Error::SignatureInvalid { scheme })
     }
 
     /// Only a timestamp authority's signature is checked over a digest, and GitHub's attestations of public
