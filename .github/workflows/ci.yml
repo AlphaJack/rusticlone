@@ -76,7 +76,7 @@ jobs:
       - name: Install cargo-acyclic
         uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
         with:
-          tool: cargo-acyclic
+          tool: cargo-acyclic@0.2.0
       - name: Modules are acyclic
         run: cargo acyclic
 
