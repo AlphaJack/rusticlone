@@ -41,7 +41,7 @@ fn web_icon(background: &str) -> [String; 2] {
 }
 
 pub(crate) fn render() -> Result<()> {
-    let dir = crate::root().join("assets").join("images");
+    let dir = crate::paths::root().join("assets").join("images");
     let logo = fs::read_to_string(dir.join("logo.svg"))?;
     let options = Options::default();
     let tree = Tree::from_data(logo.as_bytes(), &options)?;
