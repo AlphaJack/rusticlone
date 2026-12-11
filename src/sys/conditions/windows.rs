@@ -57,7 +57,9 @@ pub(super) fn watch_network() {
     let mut handle = std::ptr::null_mut();
     // SAFETY: a callback without context, called at once and on each change, and where it writes the registration,
     // kept as long as the process runs.
-    unsafe { NotifyNetworkConnectivityHintChange(Some(hint_changed), std::ptr::null(), u8::from(true), &raw mut handle) };
+    unsafe {
+        NotifyNetworkConnectivityHintChange(Some(hint_changed), std::ptr::null(), u8::from(true), &raw mut handle)
+    };
 }
 
 /// Whether Windows says the connection costs: one set as metered or a cellular link.
