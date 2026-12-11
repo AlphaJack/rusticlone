@@ -9,6 +9,7 @@
   "schedule": [
     "before 6am on monday"
   ],
+  "minimumReleaseAge": "7 days",
   "lockFileMaintenance": {
     "enabled": true
   },
