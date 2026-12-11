@@ -192,7 +192,7 @@ zip = { version = "9.1.3", default-features = false, features = ["deflate-flate2
 windows-service = { version = "0.8.1", optional = true }
 # The Start menu entry.
 mslnk = { version = "0.1.8", optional = true }
-windows-sys = { version = "0.61.2", features = [
+windows-sys = { version = "0.101.0", features = [
     "Wdk_System_SystemServices",
     "Win32_Foundation",
     "Win32_Security",
