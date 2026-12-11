@@ -156,7 +156,7 @@ zbus = { version = "6.0.0", default-features = false, features = ["proxy", "toki
 
 # The tray icon in macOS's menu bar and Windows's taskbar.
 [target."cfg(any(target_vendor = \"apple\", windows))".dependencies]
-tray-icon = { version = "0.26.1", optional = true }
+tray-icon = { version = "0.28.0", optional = true }
 
 [target."cfg(target_vendor = \"apple\")".dependencies]
 # The Network framework's callback, which says whether the connection is metered.
