@@ -93,7 +93,7 @@ pub(crate) fn record() -> Result<()> {
     _ = fs::remove_dir_all(&sb.dir);
     let files = recorded?;
 
-    let out = crate::root().join("tests").join("fixtures").join(format!("rustic-{minor}"));
+    let out = crate::paths::root().join("tests").join("fixtures").join(format!("rustic-{minor}"));
     _ = fs::remove_dir_all(&out);
     fs::create_dir_all(&out)?;
     for (name, content) in &files {
