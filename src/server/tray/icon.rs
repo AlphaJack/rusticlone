@@ -2,6 +2,7 @@
 //! system's event loop.
 
 use std::cell::RefCell;
+use std::sync::Arc;
 
 use tray_icon::{
     Icon, TrayIcon, TrayIconBuilder,
@@ -24,13 +25,13 @@ thread_local! {
 const QUIT: &str = "quit";
 
 pub(super) fn open_clicked() {
-    MenuEvent::set_event_handler(Some(|event: MenuEvent| {
+    MenuEvent::set_event_handler(Some(Arc::new(|event: MenuEvent| {
         match event.id.0.as_str() {
             QUIT => Click::Quit,
             id => id.parse::<Switch>().map_or_else(|_| Click::Open(id.to_owned()), Click::Toggle),
         }
         .run();
-    }));
+    })));
 }
 
 fn id(click: &Click) -> &str {
