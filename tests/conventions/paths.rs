@@ -5,7 +5,7 @@
 
 use std::{fs, path::Path};
 
-use super::root;
+use super::support::root;
 
 use syn::{
     Expr, ExprCall, ExprMethodCall, Lit, Macro, Token,

@@ -9,7 +9,7 @@
 
 use std::{fs, path::Path};
 
-use super::{is_test, root};
+use super::support::{is_test, root};
 
 use proc_macro2::{TokenStream, TokenTree};
 use syn::visit::{self, Visit};
