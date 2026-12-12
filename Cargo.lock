@@ -2757,6 +2757,7 @@ version = "2.1.0"
 dependencies = [
  "anyhow",
  "askama",
+ "aws-lc-rs",
  "axum",
  "block2",
  "bytesize",
@@ -2793,7 +2794,6 @@ dependencies = [
  "proc-macro2",
  "quick_cache",
  "redb",
- "ring",
  "rust-embed",
  "rusticlone-macros",
  "scraper",
@@ -4198,12 +4198,12 @@ name = "xtask"
 version = "0.0.0"
 dependencies = [
  "anyhow",
+ "aws-lc-rs",
  "base64",
  "flate2",
  "fluent-syntax",
  "mercurio",
  "resvg",
- "ring",
  "serde_json",
  "tar",
  "toml_edit",
