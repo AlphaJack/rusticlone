@@ -2753,7 +2753,7 @@ dependencies = [
 
 [[package]]
 name = "rusticlone"
-version = "2.1.0"
+version = "2.1.1"
 dependencies = [
  "anyhow",
  "askama",
@@ -2822,7 +2822,7 @@ dependencies = [
 
 [[package]]
 name = "rusticlone-macros"
-version = "2.1.0"
+version = "2.1.1"
 dependencies = [
  "fluent-syntax",
  "heck",
