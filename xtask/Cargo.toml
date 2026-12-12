@@ -17,7 +17,7 @@ flate2 = { workspace = true }
 fluent-syntax = { workspace = true }
 mercurio = { workspace = true }
 resvg = { version = "0.50.0", default-features = false }
-ring = { workspace = true }
+aws-lc-rs = { workspace = true }
 serde_json = { workspace = true }
 tar = { workspace = true }
 toml_edit = { workspace = true }

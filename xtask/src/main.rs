@@ -21,9 +21,9 @@ mod translations;
 use std::{env, fs, io::Read};
 
 use anyhow::{Context, Result, bail};
+use aws_lc_rs::digest::{SHA256, SHA512, digest};
 use base64::Engine;
 use mercurio::transport::{BlockingTransport, Request, Transport};
-use ring::digest::{SHA256, SHA512, digest};
 
 const PACKAGE: &str = "htmx.org";
 /// The path in the package, and the vendored file name.

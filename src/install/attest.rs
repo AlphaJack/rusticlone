@@ -1,9 +1,9 @@
 //! GitHub's build attestations: proof, signed through Sigstore, that this repository's release workflow
 //! built an archive. Checked against the production trust root that `sigstore-verify` embeds, so that only
-//! the attestation is fetched, and with `ring`, which the rest of rusticlone already uses.
+//! the attestation is fetched, and with `aws-lc-rs`.
 
 use anyhow::Result;
-use ring::{digest, signature};
+use aws_lc_rs::{digest, signature};
 use serde::Deserialize;
 use sigstore_verify::{
     VerificationPolicy,
@@ -56,7 +56,7 @@ pub(crate) fn verify(repository: &str, tag: &str, archive: &str, data: &[u8]) ->
 /// SHA-256 `hex`. GitHub may also hold attestations of other kinds for the same file. Otherwise, why not.
 fn check(found: &[u8], hex: &str, workflow: &str) -> Result<(), String> {
     // Already installed by an earlier check in this process.
-    _ = crypto::install_default_provider(&Ring);
+    _ = crypto::install_default_provider(&AwsLc);
     let found: Attestations = serde_json::from_slice(found).map_err(|e| e.to_string())?;
     let policy = VerificationPolicy::any_identity().require_identity(workflow).require_issuer(ISSUER);
     let root = TrustedRoot::from_json(SIGSTORE_PRODUCTION_TRUSTED_ROOT).map_err(|e| e.to_string())?;
@@ -76,7 +76,7 @@ fn check(found: &[u8], hex: &str, workflow: &str) -> Result<(), String> {
 
 /// Verification only, as attestations need: signing and keys are left to the defaults, which refuse.
 #[derive(Debug)]
-struct Ring;
+struct AwsLc;
 
 struct Hash(digest::Context);
 
@@ -90,7 +90,7 @@ impl HashContext for Hash {
     }
 }
 
-impl CryptoProvider for Ring {
+impl CryptoProvider for AwsLc {
     fn hash(&self, algorithm: HashAlgorithm) -> crypto::Result<Box<dyn HashContext>> {
         let algorithm = match algorithm {
             HashAlgorithm::Sha2256 => &digest::SHA256,
@@ -101,7 +101,7 @@ impl CryptoProvider for Ring {
         Ok(Box::new(Hash(digest::Context::new(algorithm))))
     }
 
-    #[expect(clippy::wildcard_enum_match_arm, reason = "ring has no other scheme that Sigstore uses")]
+    #[expect(clippy::wildcard_enum_match_arm, reason = "ML-DSA and the schemes to come are refused")]
     fn verify_raw(&self, scheme: SigningScheme, key: &[u8], data: &[u8], sig: &[u8]) -> crypto::Result<()> {
         let algorithm: &dyn signature::VerificationAlgorithm = match scheme {
             SigningScheme::EcdsaP256Sha256 => &signature::ECDSA_P256_SHA256_ASN1,
@@ -123,7 +123,7 @@ impl CryptoProvider for Ring {
     }
 
     /// Only a timestamp authority's signature is checked over a digest, and GitHub's attestations of public
-    /// repositories have none: ring cannot.
+    /// repositories have none.
     fn verify_prehashed(&self, scheme: SigningScheme, _: &[u8], _: &[u8], _: &[u8]) -> crypto::Result<()> {
         Err(crypto::Error::UnsupportedAlgorithm(crate::i18n::t!("attest-over-digest", scheme = format!("{scheme:?}"))))
     }
@@ -133,37 +133,30 @@ impl CryptoProvider for Ring {
 mod tests {
     use super::check;
 
-    /// Each scheme that ring signs with is checked with ring's algorithm for it: a signature of the data passes, the
+    /// Each scheme is checked with aws-lc-rs's algorithm for it: a signature of the data passes, the
     /// same of other data fails.
     #[test]
     fn each_scheme_checks_its_own_signatures() {
-        use ring::{
+        use aws_lc_rs::{
             rand::SystemRandom,
             signature::{self, EcdsaKeyPair, Ed25519KeyPair, KeyPair},
         };
         use sigstore_verify::crypto::{CryptoProvider, SigningScheme as Scheme};
         let (rng, data) = (SystemRandom::new(), b"attested");
         let checks = |scheme: Scheme, key: &[u8], sig: &[u8]| {
-            assert!(super::Ring.verify_raw(scheme, key, data, sig).is_ok(), "{scheme:?}");
-            assert!(super::Ring.verify_raw(scheme, key, b"other", sig).is_err(), "{scheme:?} of other data");
+            assert!(super::AwsLc.verify_raw(scheme, key, data, sig).is_ok(), "{scheme:?}");
+            assert!(super::AwsLc.verify_raw(scheme, key, b"other", sig).is_err(), "{scheme:?} of other data");
         };
         for (scheme, algorithm) in [
             (Scheme::EcdsaP256Sha256, &signature::ECDSA_P256_SHA256_ASN1_SIGNING),
             (Scheme::EcdsaP384Sha384, &signature::ECDSA_P384_SHA384_ASN1_SIGNING),
         ] {
-            let pair = EcdsaKeyPair::from_pkcs8(
-                algorithm,
-                EcdsaKeyPair::generate_pkcs8(algorithm, &rng).unwrap().as_ref(),
-                &rng,
-            )
-            .unwrap();
+            let pair = EcdsaKeyPair::generate(algorithm).unwrap();
             checks(scheme, pair.public_key().as_ref(), pair.sign(&rng, data).unwrap().as_ref());
         }
-        let pair = Ed25519KeyPair::from_pkcs8(Ed25519KeyPair::generate_pkcs8(&rng).unwrap().as_ref()).unwrap();
+        let pair = Ed25519KeyPair::generate().unwrap();
         checks(Scheme::Ed25519, pair.public_key().as_ref(), pair.sign(data).as_ref());
-        // ring cannot generate an RSA key: a throwaway one, made with openssl.
-        let pair =
-            signature::RsaKeyPair::from_pkcs8(include_bytes!("../../tests/fixtures/attest-rsa-2048.pk8")).unwrap();
+        let pair = signature::RsaKeyPair::generate(aws_lc_rs::rsa::KeySize::Rsa2048).unwrap();
         let paddings: [(Scheme, &dyn signature::RsaEncoding); 6] = [
             (Scheme::RsaPssSha256, &signature::RSA_PSS_SHA256),
             (Scheme::RsaPssSha384, &signature::RSA_PSS_SHA384),
@@ -173,11 +166,11 @@ mod tests {
             (Scheme::RsaPkcs1Sha512, &signature::RSA_PKCS1_SHA512),
         ];
         for (scheme, padding) in paddings {
-            let mut sig = vec![0; pair.public().modulus_len()];
+            let mut sig = vec![0; pair.public_modulus_len()];
             pair.sign(padding, &rng, data, &mut sig).unwrap();
-            checks(scheme, pair.public().as_ref(), &sig);
+            checks(scheme, pair.public_key().as_ref(), &sig);
         }
-        // ring cannot sign with a curve and a hash that differ: signed with openssl, as `openssl dgst -sha384 -sign`.
+        // aws-lc-rs cannot sign with a curve and a hash that differ: signed with openssl, as `openssl dgst -sha384 -sign`.
         let bytes = |hex: &str| -> Vec<u8> {
             hex.as_bytes().chunks(2).map(|b| u8::from_str_radix(std::str::from_utf8(b).unwrap(), 16).unwrap()).collect()
         };
@@ -195,7 +188,7 @@ mod tests {
         ] {
             checks(scheme, &bytes(key), &bytes(sig));
         }
-        assert!(super::Ring.verify_prehashed(Scheme::Ed25519, b"", b"", b"").is_err(), "over a digest");
+        assert!(super::AwsLc.verify_prehashed(Scheme::Ed25519, b"", b"", b"").is_err(), "over a digest");
     }
 
     /// A release of uv, attested by its own workflow.

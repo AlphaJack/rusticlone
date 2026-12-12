@@ -28,5 +28,5 @@ fn hex(bytes: &[u8]) -> String {
 /// The SHA-256 of `data`, hex-encoded: sessions are kept by it, and an update checks its download.
 #[cfg(any(feature = "server", feature = "self-update"))]
 pub(crate) fn sha256(data: impl AsRef<[u8]>) -> String {
-    hex(ring::digest::digest(&ring::digest::SHA256, data.as_ref()).as_ref())
+    hex(aws_lc_rs::digest::digest(&aws_lc_rs::digest::SHA256, data.as_ref()).as_ref())
 }
