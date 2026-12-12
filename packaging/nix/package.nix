@@ -48,6 +48,11 @@ rustPlatform.buildRustPackage {
   buildInputs = [ aws-lc ];
   useNextest = true;
   cargoTestFlags = [ "--lib" ];
+  # The build sandbox has no system bus for logind.
+  checkFlags = [
+    "--skip"
+    "sys::awake::linux::tests::logind_lists_the_inhibitor_until_dropped"
+  ];
   preCheck = ''
     export TZDIR=${tzdata}/share/zoneinfo
   '';
