@@ -151,15 +151,10 @@ mod tests {
             (Scheme::EcdsaP256Sha256, &signature::ECDSA_P256_SHA256_ASN1_SIGNING),
             (Scheme::EcdsaP384Sha384, &signature::ECDSA_P384_SHA384_ASN1_SIGNING),
         ] {
-            let pair = EcdsaKeyPair::from_pkcs8(
-                algorithm,
-                EcdsaKeyPair::generate_pkcs8(algorithm, &rng).unwrap().as_ref(),
-                &rng,
-            )
-            .unwrap();
+            let pair = EcdsaKeyPair::generate(algorithm).unwrap();
             checks(scheme, pair.public_key().as_ref(), pair.sign(&rng, data).unwrap().as_ref());
         }
-        let pair = Ed25519KeyPair::from_pkcs8(Ed25519KeyPair::generate_pkcs8(&rng).unwrap().as_ref()).unwrap();
+        let pair = Ed25519KeyPair::generate().unwrap();
         checks(Scheme::Ed25519, pair.public_key().as_ref(), pair.sign(data).as_ref());
         let pair = signature::RsaKeyPair::generate(aws_lc_rs::rsa::KeySize::Rsa2048).unwrap();
         let paddings: [(Scheme, &dyn signature::RsaEncoding); 6] = [
@@ -173,7 +168,7 @@ mod tests {
         for (scheme, padding) in paddings {
             let mut sig = vec![0; pair.public_modulus_len()];
             pair.sign(padding, &rng, data, &mut sig).unwrap();
-            checks(scheme, pair.public().as_ref(), &sig);
+            checks(scheme, pair.public_key().as_ref(), &sig);
         }
         // aws-lc-rs cannot sign with a curve and a hash that differ: signed with openssl, as `openssl dgst -sha384 -sign`.
         let bytes = |hex: &str| -> Vec<u8> {
