@@ -4,6 +4,8 @@
   rustPlatform,
   makeBinaryWrapper,
   installShellFiles,
+  pkg-config,
+  aws-lc,
   rustic,
   rclone,
   tzdata,
@@ -40,9 +42,17 @@ rustPlatform.buildRustPackage {
   nativeBuildInputs = [
     makeBinaryWrapper
     installShellFiles
+    pkg-config
   ];
+  # The cargo hook of nixpkgs makes aws-lc-sys link the system AWS-LC instead of building its own.
+  buildInputs = [ aws-lc ];
   useNextest = true;
   cargoTestFlags = [ "--lib" ];
+  # The build sandbox has no system bus for logind.
+  checkFlags = [
+    "--skip"
+    "sys::awake::linux::tests::logind_lists_the_inhibitor_until_dropped"
+  ];
   preCheck = ''
     export TZDIR=${tzdata}/share/zoneinfo
   '';
